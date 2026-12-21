@@ -1,0 +1,28 @@
+.clasp.json
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+
+# Build & generated assets
+www/
+*.apk
+MeetingMay.apk
+
+# Android build files
+.gradle/
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+
+# Cloudflare & secrets
+.wrangler/
+worker/.wrangler/
+worker/.dev.vars
+.dev.vars
+
+
+# مخرجات توليد المحاضر (HTML/PDF مؤقتة) — النهائي بيتنسخ في docs/minutes/
+docs/minutes/out/

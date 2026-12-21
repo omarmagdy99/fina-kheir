@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <!-- viewport-fit=cover عشان الشريط السفلي يحترم منطقة الأمان في آيفون -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#6d28d9">
+  <title>فينا خير</title>
+
+  <!-- التثبيت على الشاشة الرئيسية -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <!-- المعيار الحديث + نسخة آبل القديمة: كروم بيحذّر من القديمة لوحدها،
+       وآبل لسه محتاجاها. -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="فينا خير">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/app.css" rel="stylesheet">
+
+  <!-- الاستضافة الحالية HTTP/1.1، يعني 6 اتصالات بس للدومين. preload لكل
+       الـ 22 موديول بيزحم الطابور ويبطّأ (اتقاس: 2.3 ثانية ← 3.2). فبنسبق
+       الملفات العميقة بس — دي كانت في الموجة التالتة والرابعة من الشلال،
+       يعني ماكانش المتصفح يعرف إنه محتاجها غير بعد نص التحميل.
+       ⚠️ لو الاستضافة بقت HTTP/2، رجّع القايمة كاملة — ساعتها بتبقى مكسب. -->
+  <link rel="modulepreload" href="js/config.js">
+  <link rel="modulepreload" href="js/normalize.js">
+  <link rel="modulepreload" href="js/assignments-ui.js">
+  <link rel="modulepreload" href="js/perms.js">
+  <link rel="modulepreload" href="js/periods.js">
+  <link rel="modulepreload" href="js/push.js">
+</head>
+<body>
+
+  <!-- ═══ مؤشر التحميل العالمي ═══ -->
+  <div id="global-progress" class="global-progress d-none" aria-hidden="true">
+    <div class="global-progress-bar"></div>
+  </div>
+  <div id="global-loader-badge" class="global-loader-badge d-none" aria-live="polite">
+    <span class="spinner-border spinner-border-sm text-primary me-2"></span>
+    <span id="global-loader-text">جاري التحميل...</span>
+  </div>
+
+  <!-- ═══ شريط علوي ═══ -->
+  <header id="topbar" class="topbar d-none">
+    <button id="btn-back" class="topbar-btn d-none" type="button" aria-label="رجوع">
+      <i class="bi bi-chevron-right"></i>
+    </button>
+    <h1 id="topbar-title" class="topbar-title">فينا خير</h1>
+    <div id="topbar-actions" class="topbar-actions"></div>
+  </header>
+
+  <!--
+    شريط التنقّل — على الموبايل position:fixed تحت في متناول الإبهام،
+    ومن 768px بيبقى شريط تبويبات تحت العنوان. مكانه في الـ DOM هنا عشان
+    الحالة التانية تشتغل: sticky مابينقلش العنصر من مكانه في التدفق.
+  -->
+  <nav id="bottomnav" class="bottomnav d-none"></nav>
+
+  <!-- ═══ الشاشة ═══ -->
+  <main id="view" class="view"></main>
+
+  <!-- ═══ الدرج السفلي (للنماذج على الموبايل) ═══ -->
+  <div id="sheet-backdrop" class="sheet-backdrop d-none"></div>
+  <section id="sheet" class="sheet d-none" role="dialog" aria-modal="true">
+    <div class="sheet-head">
+      <span class="sheet-grip"></span>
+      <h2 id="sheet-title" class="sheet-title"></h2>
+      <button id="btn-sheet-close" class="topbar-btn" type="button" aria-label="إغلاق">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+    <div id="sheet-body" class="sheet-body"></div>
+    <div id="sheet-footer" class="sheet-footer d-none"></div>
+  </section>
+
+  <!-- ═══ نافذة تأكيد ═══ -->
+  <div class="modal fade" id="modal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modal-title"></h5>
+          <button class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+        </div>
+        <div class="modal-body" id="modal-body"></div>
+        <div class="modal-footer" id="modal-footer"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ الإشعارات ═══ -->
+  <div id="toast-host" class="toast-host"></div>
+
+  <!-- ═══ القوالب ═══ -->
+  <template id="tpl-empty">
+    <div class="empty">
+      <div class="empty-icon"><i class="bi bi-inbox-fill"></i></div>
+      <p class="empty-title"></p>
+      <p class="empty-text"></p>
+      <button class="btn btn-primary empty-action" type="button"></button>
+    </div>
+  </template>
+
+  <template id="tpl-loading">
+    <div class="loading">
+      <div class="spinner-border text-primary"></div>
+      <p class="loading-text">جاري التحميل...</p>
+    </div>
+  </template>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

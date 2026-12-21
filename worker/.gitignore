@@ -1,0 +1,10 @@
+node_modules/
+.wrangler/
+.dev.vars
+
+# 🔴 الخصوصية: لقطة الشيت وملفات الـ seed فيها أسماء وتليفونات وhash باسوردات.
+#    الأدوات اللي بتولّدها موجودة في الريبو؛ مخرجاتها لأ.
+data/
+*.snapshot.json
+seed*.sql
+!seed.example.sql
